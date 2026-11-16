@@ -1,5 +1,5 @@
 [user]
-	name = Andrei Charapakha
+  name = Andrei Charapakha
 	email = ac.amygdala@gmail.com
 
 [core]
@@ -74,7 +74,7 @@
 [help]
 	autocorrect = 1
 [gpg]
-	program = gpg2
+	program = gpg
 [commit]
 #	gpgsign = true
 [diff "image"]
@@ -82,3 +82,6 @@
 	command = imgdiff
 [submodule]
 	recurse = true
+
+[includeIf "gitdir:~/projects/evenup/"]
+	path = ~/.gitconfig-work
