@@ -1,473 +1,44 @@
 "--------------------------------------------------
-" NeoBundle Init
-
-" Turn off filetype plugins before bundles init
-filetype off
-" Auto installing NeoNeoBundle
-let isNpmInstalled = executable("npm")
-let iCanHazNeoBundle=1
-let neobundle_readme=expand($HOME.'/.vim/bundle/neobundle.vim/README.md')
-if !filereadable(neobundle_readme)
-    if !isNpmInstalled
-        echo "==============================================="
-        echo "Your need to install npm to enable all features"
-        echo "==============================================="
-    endif
-    echo "Installing NeoBundle.."
-    silent !mkdir -p $HOME/.vim/bundle
-    silent !git clone https://github.com/Shougo/neobundle.vim $HOME/.vim/bundle/neobundle.vim
-    let iCanHazNeoBundle=0
+" Plugins (vim-plug). Nothing is downloaded on startup: install once with
+"   curl -fLo ~/.vim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+" then run :PlugInstall inside vim.
+if filereadable(expand('~/.vim/autoload/plug.vim'))
+    call plug#begin('~/.vim/plugged')
+    Plug 'altercation/vim-colors-solarized'
+    Plug 'tpope/vim-fugitive'
+    Plug 'tpope/vim-surround'
+    Plug 'tpope/vim-commentary'
+    Plug 'dense-analysis/ale'
+    call plug#end()
 endif
 
-" Call NeoBundle
-if has('vim_starting')
-    set runtimepath+=$HOME/.vim/bundle/neobundle.vim/
-endif
-
-call neobundle#begin(expand($HOME.'/.vim/bundle/'))
-" Determine make or gmake will be used for making additional deps for Bundles
-let g:make = 'gmake'
-if system('uname -o') =~ '^GNU/'
-    let g:make = 'make'
-endif
-
-"--------------------------------------------------
-" Bundles
-
-" Let NeoNeoBundle manage NeoNeoBundle
-NeoBundle 'Shougo/neobundle.vim'
-
-" Instlall vimrpoc. is uses by unite and neocomplcache
-" for async searches and calls
-NeoBundle 'Shougo/vimproc', {
-\ 'build' : {
-\     'mac' : 'make',
-\    },
-\ }
-
-" Some support functions used by delimitmate, and snipmate
-NeoBundle 'vim-scripts/tlib'
-
-" Improve bookmarks in vim
-" Allow word for bookmark marks, and nice quickfix window with bookmark list
-" NeoBundle 'AndrewRadev/simple_bookmarks.vim'
-
-" plugin for fuzzy file search, most recent files list
-" and much more
-NeoBundle 'Shougo/unite.vim'
-
-" Snippets engine with good integration with neocomplcache
-NeoBundle 'Shougo/neosnippet'
-" Default snippets for neosnippet, i prefer vim-snippets
-"NeoBundle 'Shougo/neosnippet-snippets'
-" Default snippets
-NeoBundle 'honza/vim-snippets'
-
-" Colorscheme solarazied for vim
-NeoBundle 'altercation/vim-colors-solarized'
-
-" Allow autoclose paired characters like [,] or (,),
-" and add smart cursor positioning inside it,
-NeoBundle 'Raimondi/delimitMate'
-
-" Add code static check on write
-" need to be properly configured.
-" I just enable it, with default config,
-" many false positive but still usefull
-NeoBundle 'scrooloose/syntastic'
-" Install eslint and csslint for syntastic
-" Path to eslint if it not installed globally, then use local installation
-if !executable("eslint")
-    let g:syntastic_javascript_eslint_exec = '~/.vim/node_modules/.bin/eslint'
-    if isNpmInstalled && !executable(expand(g:syntastic_javascript_eslint_exec))
-        silent ! echo 'Installing eslint' && npm --prefix ~/.vim/ install eslint
-    endif
-endif
-" Install jshint and csslint for syntastic
-" Path to jshint if it not installed globally, then use local installation
-if !executable("jshint")
-    let g:syntastic_javascript_jshint_exec = '~/.vim/node_modules/.bin/jshint'
-    if isNpmInstalled && !executable(expand(g:syntastic_javascript_jshint_exec))
-        silent ! echo 'Installing jshint' && npm --prefix ~/.vim/ install jshint
-    endif
-endif
-" Path to csslint if it not installed globally, then use local installation
-if !executable("csslint")
-    let g:syntastic_css_csslint_exec='~/.vim/node_modules/.bin/csslint'
-    if isNpmInstalled && !executable(expand(g:syntastic_css_csslint_exec))
-        silent ! echo 'Installing csslint' && npm --prefix ~/.vim/ install csslint
-    endif
-endif
-
-" Great file system explorer, it appears when you open dir in vim
-" Allow modification of dir, and may other things
-" Must have
-NeoBundle 'scrooloose/nerdtree'
-
-" Provide smart autocomplete results for javascript, and some usefull commands
-if has("python")
-    NeoBundle 'marijnh/tern_for_vim'
-    " install node dependencies for tern
-    if isNpmInstalled && isdirectory(expand('~/.vim/bundle/tern_for_vim')) && !isdirectory(expand('~/.vim/bundle/tern_for_vim/node_modules'))
-        silent ! echo 'Installing tern' && npm --prefix ~/.vim/bundle/tern_for_vim install
-    endif
-endif
-
-" Add smart commands for comments like:
-" gcc - Toggle comment for the current line
-" gc  - Toggle comments for selected region or number of strings
-" Very usefull
-NeoBundle 'tomtom/tcomment_vim'
-
-" Best git wrapper for vim
-" But with my workflow, i really rarely use it
-" just Gdiff and Gblame sometimes
-NeoBundle 'tpope/vim-fugitive'
-
-" Fix-up dot command behavior
-" it's kind of service plugin
-NeoBundle 'tpope/vim-repeat'
-
-" Add usefull hotkey for operation with surroundings
-" cs{what}{towhat} - inside '' or [] or something like this allow
-" change surroundings symbols to another
-" and ds{what} - remove them
-NeoBundle 'tpope/vim-surround'
-
-" Add aditional hotkeys
-" Looks like i'm not using it at all
-"NeoBundle 'tpope/vim-unimpaired'
-
-" HTML5 + inline SVG omnicomplete funtion, indent and syntax for Vim.
-NeoBundle 'othree/html5.vim'
-
-" Highlights the matching HTML tag when the cursor
-" is positioned on a tag.
-NeoBundle 'gregsexton/MatchTag'
-
-" Add Support css3 property
-NeoBundle 'hail2u/vim-css3-syntax'
-
-" Smart indent for javascript
-" http://www.vim.org/scripts/script.php?script_id=3081
-NeoBundle 'lukaszb/vim-web-indent'
-
-" Plugin for changing cursor when entering in insert mode
-" looks like it works fine with iTerm Konsole adn xerm
-" Applies only on next vim launch after NeoBundleInstall
-NeoBundle 'jszakmeister/vim-togglecursor'
-
-" Nice statusline/ruler for vim
-NeoBundle 'vim-airline/vim-airline'
-NeoBundle 'vim-airline/vim-airline-themes'
-
-" Improve javascritp syntax higlighting, needed for good folding,
-" and good-looking javascritp code
-NeoBundle 'othree/yajs.vim'
-NeoBundle 'othree/es.next.syntax.vim'
-
-" Libraries support for javascript
-NeoBundle 'othree/javascript-libraries-syntax.vim'
-
-" Code complete
-NeoBundle 'shougo/neocomplete.vim'
-
-" Most recent files source for unite
-NeoBundle 'Shougo/neomru.vim'
-
-" Plugin for chord mappings
-NeoBundle 'kana/vim-arpeggio'
-
-call neobundle#end()
-" JShint :)
-" But not necessary with syntastics
-" NeoBundle 'walm/jshint.vim'
-
-" Installing bundles for the first time
-if iCanHazNeoBundle == 0
-    echo 'Installing Bundles, please ignore key map error messages'
-    :NeoBundleInstall
-    :so $MYVIMRC
-endif
-
-" Enable Indent in plugins
 filetype plugin indent on
-" Enable syntax highlighting
 syntax on
 
-" If there are uninstalled bundles found on startup,
-" this will conveniently prompt you to install them.
-NeoBundleCheck
 
-"--------------------------------------------------
-" Bundles settings
-
-"-------------------------
-" Unite
-
-" Set unite window height
-let g:unite_winheight = 10
-
-" Start unite in insert mode by default
-let g:unite_enable_start_insert = 1
-
-" Display unite on the bottom (or bottom right) part of the screen
-let g:unite_split_rule = 'botright'
-
-" Set short limit for max most recent files count.
-" It less unrelative recent files this way
-let g:unite_source_file_mru_limit = 100
-
-" Enable history for yanks
-let g:unite_source_history_yank_enable = 1
-
-" Make samll limit for yank history,
-let g:unite_source_history_yank_limit = 40
-
-" Grep options Default for unite + supress error messages
-let g:unite_source_grep_default_opts = '-iRHns'
-
-let g:unite_source_rec_max_cache_files = 99999
-
-" If ack exists use it instead of grep
-if executable('ack-grep')
-    " Use ack-grep
-    let g:unite_source_grep_command = 'ack-grep'
-    " Set up ack options
-    let g:unite_source_grep_default_opts = '--no-heading --no-color -a -H'
-    let g:unite_source_grep_recursive_opt = ''
-endif
-
-" Hotkey for open window with most recent files
-nnoremap <silent><leader>m :<C-u>Unite file_mru <CR>
-
-" Hotkey for open history window
-nnoremap <silent><leader>h :Unite -quick-match -max-multi-lines=2 -start-insert -auto-quit history/yank<CR>
-
-" Quick tab navigation
-nnoremap <silent><leader>' :Unite -quick-match -auto-quit tab<CR>
-
-" Fuzzy find files
-nnoremap <silent><leader>; :Unite file_rec/async -start-insert<CR>
-
-" Unite-grep
-nnoremap <silent><leader>/ :Unite grep:. -no-start-insert -no-quit -keep-focus -wrap<CR>
-
-"-------------------------
-" NERDTree
-
-" Tell NERDTree to display hidden files on startup
-let NERDTreeShowHidden=1
-
-" Disable bookmarks label, and hint about '?'
-let NERDTreeMinimalUI=1
-
-" Display current file in the NERDTree ont the left
-nmap <silent> <leader>f :NERDTreeFind<CR>
-
-"-------------------------
-" Syntastic
-
-" Enable autochecks
-let g:syntastic_check_on_open=1
-let g:syntastic_enable_signs=1
-
-" For correct works of next/previous error navigation
-let g:syntastic_always_populate_loc_list = 1
-let g:syntastic_javascript_checkers = ['eslint']
-
-" open quicfix window with all error found
-nmap <silent> <leader>ll :Errors<cr>
-" previous syntastic error
+" ALE (replaces syntastic): lint with the project's eslint when it is installed
+let g:ale_linters = {'javascript': ['eslint'], 'typescript': ['eslint', 'tsserver']}
+let g:ale_lint_on_text_changed = 'never'
+nmap <silent> <leader>ll :lopen<cr>
 nmap <silent> [ :lprev<cr>
-" next syntastic error
 nmap <silent> ] :lnext<cr>
 
-"-------------------------
-" Fugitive
-
-" Blame on current line
-nmap <silent> <leader>b :.Gblame<cr>
-" Blame on all selected lines in visual mode
-vmap <silent> <leader>b :Gblame<cr>
-" Git status
-nmap <silent> <leader>gst :Gstatus<cr>
-" like git add
+" fugitive
+nmap <silent> <leader>b :Git blame<cr>
+nmap <silent> <leader>gst :Git<cr>
 nmap <silent> <leader>gw :Gwrite<cr>
-" git diff
-nmap <silent> <leader>gd :Gdiff<cr>
-" git commit
-nmap <silent> <leader>gc :Gcommit<cr>
-" git commit all
-nmap <silent> <leader>gca :Gcommit -a<cr>
-" git fixup previous commit
-nmap <silent> <leader>gcf :Gcommit -a --amend<cr>
+nmap <silent> <leader>gd :Gdiffsplit<cr>
+nmap <silent> <leader>gc :Git commit<cr>
+nmap <silent> <leader>gca :Git commit -a<cr>
+nmap <silent> <leader>gcf :Git commit -a --amend<cr>
 
-
-"-------------------------
-" DelimitMate
-
-" Delimitmate place cursor correctly n multiline objects e.g.
-" if you press enter in {} cursor still be
-" in the middle line instead of the last
-let delimitMate_expand_cr = 1
-
-" Delimitmate place cursor correctly in singleline pairs e.g.
-" if x - cursor if you press space in {x} result will be { x } instead of { x}
-let delimitMate_expand_space = 1
-
-"-------------------------
-" Tern_for_vim
-
-" Go to definition
-nmap <silent> <leader>td :TernDef<CR>
-
-" Find all refs for variable under cursor
-nmap <silent> <leader>tr :TernRefs<CR>
-
-" Smart variable rename
-nmap <silent> <leader>tn :TernRename<CR>
-
-"-------------------------
-" Solarized
-
-" if You have problem with background, uncomment this line
-" let g:solarized_termtrans=1
-
-"-------------------------
-" javascript-libraries-syntax
-
-let g:used_javascript_libs = 'underscore,react,jasmine'
-
-"-------------------------
-" neosnippets
-"
-
-" Enable snipMate compatibility
-let g:neosnippet#enable_snipmate_compatibility = 1
-
-" Tell Neosnippet about the other snippets
-let g:neosnippet#snippets_directory='~/.vim/bundle/vim-snippets/snippets'
-
-" Disables standart snippets. We use vim-snippets bundle instead
-let g:neosnippet#disable_runtime_snippets = { '_' : 1 }
-
-" Expand snippet and jimp to next snippet field on Enter key.
-imap <expr><CR> neosnippet#expandable_or_jumpable() ?
-\ "\<Plug>(neosnippet_expand_or_jump)" : "\<CR>"
-
-"-------------------------
-" vim-airline
-
-" Colorscheme for airline
-let g:airline_theme='understated'
-
-" Set custom left separator
-let g:airline_left_sep = '▶'
-
-" Set custom right separator
-let g:airline_right_sep = '◀'
-
-" Enable airline for tab-bar
-let g:airline#extensions#tabline#enabled = 1
-
-" Don't display buffers in tab-bar with single tab
-let g:airline#extensions#tabline#show_buffers = 0
-
-" Display only filename in tab
-let g:airline#extensions#tabline#fnamemod = ':t'
-
-" Don't display encoding
-let g:airline_section_y = ''
-
-" Don't display filetype
-let g:airline_section_x = ''
-
-"-------------------------
-" neocomplcache
-
-" Enable NeocomplCache at startup
-let g:neocomplete#enable_at_startup = 1
-
-" Code complete is ignoring case until no Uppercase letter is in input
-let g:neocomplete#enable_smart_case = 1
-
-" Auto select first item in code-complete
-let g:neocomplete#enable_auto_select = 1
-
-" Disable auto popup
-let g:neocomplete#disable_auto_complete = 1
-
-function! s:neoComplete(key)
-    if pumvisible()
-        return "\<C-n>"
-    endif
-    let [curPos, lineLength] = [getcurpos()[4], col('$')]
-    let isText = curPos <= lineLength
-    let isStartLine = curPos <= 1
-    let isBackspace = getline('.')[curPos-2] =~ '\s'
-    if isText && !isStartLine && !isBackspace
-        return neocomplete#start_manual_complete()
-        "return neocomplete#helper#get_force_omni_complete_pos(neocomplete#get_cur_text(1)) >= 0
-        "    \ ? "\<C-x>\<C-o>\<C-r>=neocomplete#mappings#popup_post()\<CR>"
-        "    \ : neocomplete#start_manual_complete()
-    endif
-    return a:key
-endfunction
-
-inoremap <silent> <Tab> <C-r>=<SID>neoComplete("\<Tab>")<CR>
-inoremap <expr> <S-Tab> pumvisible() ? "\<C-p>" : "\<C-x>\<C-o>"
-
-" Smart tab Behavior
-" set completeopt+=longest
-"
-" function! CleverTab()
-"     " If autocomplete window visible then select next item in there
-"     if pumvisible()
-"         return "\<C-n>"
-"     endif
-"     " If it's begining of the string then return just tab pressed
-"     let substr = strpart(getline('.'), 0, col('.') - 1)
-"     let substr = matchstr(substr, '[^ \t]*$')
-"     if strlen(substr) == 0
-"         " nothing to match on empty string
-"         return "\<Tab>"
-"     else
-"         " If not begining of the string, and autocomplete popup is not visible
-"         " Open this popup
-"         return "\<C-x>\<C-u>"
-"     endif
-" endfunction
-" inoremap <expr><TAB> CleverTab()
-
-" Undo autocomplete
-inoremap <expr><C-e> neocomplete#undo_completion()
-
-" Enable omni completion.
+inoremap jk <ESC>
+set completeopt-=preview
 autocmd FileType css setlocal omnifunc=csscomplete#CompleteCSS
 autocmd FileType html,markdown setlocal omnifunc=htmlcomplete#CompleteTags
 autocmd FileType javascript setlocal omnifunc=javascriptcomplete#CompleteJS
 
-" For cursor moving in insert mode
-inoremap <expr><Left>  neocomplete#smart_close_popup() . "\<Left>"
-inoremap <expr><Right> neocomplete#smart_close_popup() . "\<Right>"
-inoremap <expr><Up>    neocomplete#smart_close_popup() . "\<Up>"
-inoremap <expr><Down>  neocomplete#smart_close_popup() . "\<Down>"
-
-" disable preview in code complete
-set completeopt-=preview
-
-"-------------------------
-" Arpeggio
-
-" map jk to escape
-call arpeggio#map('i', '', 0, 'jk', '<ESC>')
-
-"--------------------------------------------------
-" Colorscheme
-
-" Use solarized colorscheme
-colorscheme solarized
+silent! colorscheme solarized
 
 " Setting up light color scheme
 set background=dark
@@ -523,7 +94,7 @@ set t_Co=256
 
 " Hide showmode
 " Showmode is useless with airline
-set noshowmode
+set showmode
 
 " Show file name in window title
 set title
@@ -741,8 +312,8 @@ if has("autocmd")
     " Delete any previosly defined autocommands
     au!
         " Auto reload vim after your cahange it
-        au BufWritePost *.vim source $MYVIMRC | AirlineRefresh
-        au BufWritePost .vimrc source $MYVIMRC | AirlineRefresh
+        au BufWritePost *.vim source $MYVIMRC
+        au BufWritePost .vimrc source $MYVIMRC
 
         " Restore cursor position :help last-position-jump
         au BufReadPost * if line("'\"") > 0 && line("'\"") <= line("$")
@@ -767,9 +338,7 @@ if has("autocmd")
         autocmd CursorMovedI * if pumvisible() == 0|pclose|endif
         autocmd InsertLeave * if pumvisible() == 0|pclose|endif
 
-        " Disable vertical line at max string length in NERDTree
         autocmd FileType * setlocal colorcolumn=+1
-        autocmd FileType nerdtree setlocal colorcolumn=""
 
     " Group end
     augroup END
