@@ -1,9 +1,8 @@
 ### Installation
 
 ```bash
-git clone git@github.com:ac-amygdala/dotfiles.git ~/.dotfiles && ~/.dotfiles/bootstrap.sh
+git clone https://github.com/ac-amygdala/dotfiles.git ~/.dotfiles && ~/.dotfiles/bootstrap.sh
 ```
 
 ### Updates
-Updates automatically from original/master.
-
+`dotup` pulls the repo (rebase) and restarts the shell. Nothing updates on shell start.
