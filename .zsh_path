@@ -1,0 +1,12 @@
+# Shared by .zprofile (login shells, incl. non-interactive `zsh -lc`) and .zshrc.
+# nvm's default node goes first without loading nvm.sh (that costs ~1 s per shell);
+# ~/.local/bin goes last so brew's claude wins over the stale ~/.local/bin/claude.
+typeset -U path
+export NVM_DIR="$HOME/.nvm"
+() {
+  local def bins
+  [[ -r $NVM_DIR/alias/default ]] && def=$(<$NVM_DIR/alias/default)
+  bins=( $NVM_DIR/versions/node/v${def#v}*/bin(Nn[-1]) )
+  (( $#bins )) || bins=( $NVM_DIR/versions/node/*/bin(Nn[-1]) )
+  path=( $bins $path "$HOME/.local/bin" )
+}

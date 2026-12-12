@@ -1,99 +1,53 @@
-export GPG_TTY=$TTY
+typeset -U path fpath
+PATH_TO_DOTFILES=${${(%):-%x}:A:h}
 
-# Lang options for russian lang
-# export LANG=ru_RU.UTF-8
+# The dotfiles no longer pull themselves on every shell start; update explicitly.
+dotup() { git -C "$PATH_TO_DOTFILES" pull --rebase --autostash && exec zsh; }
 
-# Autoupdate
-# Comment this line, if you want to disable autoupdate on startup
-UPDATE_ON_LOGIN="true"
-
-PATH_TO_DOTFILES=`dirname $(readlink ~/.zshrc)`
-source $PATH_TO_DOTFILES/utils/.autoupdate
-
-# Source all aliases
 source ~/.aliases
-
-# Source all functions
 source ~/.fun
 
-# custom aliases and functions
-if [ -f "$HOME/.extrarc" ]; then
-    source $HOME/.extrarc
-fi
+source "$PATH_TO_DOTFILES/.zsh_path"
 
-# Path to your oh-my-zsh configuration.
 ZSH=$HOME/.oh-my-zsh
 
 export LS_COLORS="di=1;:ln=35;:so=32;:pi=33;:ex=31;:bd=34;46:cd=34;43:su=0;41:sg=0;46:tw=0;42:ow=0;43:"
 
-# Set name of the theme to load.
-# Look in ~/.oh-my-zsh/themes/
-# Optionally, if you set this to "random", it'll load a random theme each
-# time that oh-my-zsh is loaded.
 SOLARIZED_THEME=dark
 ZSH_THEME="blinks"
-
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-
-# Set to this to use case-sensitive completion
-# CASE_SENSITIVE="true"
-
-# Comment this out to disable bi-weekly auto-update checks for oh-my-zsh
-# DISABLE_AUTO_UPDATE="true"
-
-# Uncomment to change how often before auto-updates occur? (in days)
-# export UPDATE_ZSH_DAYS=13
-
-# Uncomment following line if you want to disable colors in ls
-# DISABLE_LS_COLORS="true"
-
-# Uncomment following line if you want to disable autosetting terminal title.
-# DISABLE_AUTO_TITLE="true"
-
-# Uncomment following line if you want to disable command autocorrection
 DISABLE_CORRECTION="true"
-
-# Uncomment following line if you want red dots to be displayed while waiting for completion
 COMPLETION_WAITING_DOTS="true"
-
-# Uncomment following line if you want to disable marking untracked files under
-# VCS as dirty. This makes repository status check for large repositories much,
-# much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Which plugins would you like to load? (plugins can be found in ~/.oh-my-zsh/plugins/*)
-# Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
 plugins=(gitfast)
+
+# Completion dirs must be on fpath before oh-my-zsh runs compinit.
+fpath=(
+  "$HOME/.local/share/zsh/site-functions"
+  ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/share/zsh/site-functions}
+  $fpath
+)
+[[ -d $HOME/.cache/zsh ]] || mkdir -p "$HOME/.cache/zsh"
+ZSH_COMPDUMP="$HOME/.cache/zsh/zcompdump-$ZSH_VERSION"
+zstyle ':omz:update' mode reminder
 
 source $ZSH/oh-my-zsh.sh
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 
+export EDITOR=vim
+HISTSIZE=100000
+SAVEHIST=100000
+setopt hist_ignore_all_dups
 
-# Set up fzf variables
-export FZF_DEFAULT_OPTS="--no-color"
+# nvm loads on first use; node/npm/npx come from .zsh_path without it.
+nvm() { unfunction nvm; source "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/nvm/nvm.sh"; nvm "$@"; }
 
-# Add fzf config
-source ~/.fzf.zsh
-
-# Customize to your needs..."
-export PATH=$PATH:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/Berkanavt/bin:/Berkanavt/bin/scripts:~/node_modules/.bin:/usr/local/share/dotnet:/usr/local/share/dotnet/dotnet:${PATH}
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+(( $+commands[fzf] )) && source <(fzf --zsh) 2>/dev/null
 
 source ~/.projects.env
 
-# Created by `pipx` on 2024-06-03 19:05:28
-export PATH="$PATH:$HOME/.local/bin"
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/opt/homebrew/share/google-cloud-sdk/path.zsh.inc' ]; then . '/opt/homebrew/share/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]; then . '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc'; fi
+if [ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/share/google-cloud-sdk/path.zsh.inc" ]; then . "${HOMEBREW_PREFIX:-/opt/homebrew}/share/google-cloud-sdk/path.zsh.inc"; fi
+if [ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/share/google-cloud-sdk/completion.zsh.inc" ]; then . "${HOMEBREW_PREFIX:-/opt/homebrew}/share/google-cloud-sdk/completion.zsh.inc"; fi
 
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
-
-
-# sentry
-fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
