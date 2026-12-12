@@ -3,18 +3,27 @@
 	email = ac.amygdala@gmail.com
 
 [core]
-  excludesfile = ~/.gitexcludes
-  whitespace=fix,-indent-with-non-tab,trailing-space,cr-at-eol,space-before-tab
+  whitespace = trailing-space,space-before-tab,cr-at-eol
   editor = vim
-  attributesfile = ~/.gitattributes
 	hooksPath = /opt/git-hooks
 
+[pull]
+    rebase = true
+[fetch]
+    prune = true
+[rebase]
+    autoStash = true
+    updateRefs = true
+[rerere]
+    enabled = true
 [merge]
     log = true
-
+    conflictStyle = zdiff3
+[diff]
+    algorithm = histogram
+    colorMoved = default
 [branch]
-    mergeoptions = --no-ff
-    autosetuprebase = always
+    sort = -committerdate
 
 [push]
     default = current
@@ -22,7 +31,6 @@
 [color]
     diff = yes
     ui = auto
-    # ui = true
 [color "branch"]
     current = yellow reverse
     local = yellow
@@ -52,35 +60,20 @@
     cp = cherry-pick
     lg = log -p
     rb = rebase
-    lod = log --graph --decorate --format='%h %ad %s' --date=short
     lod = log --graph --decorate --format='%C(yellow)%h %Cblue%d %Cred%ad %Creset%s' --date=short
     lol = log --graph --decorate --pretty=oneline --abbrev-commit
     lola = log --graph --decorate --pretty=oneline --abbrev-commit --all
     hist = log --pretty=format:'%C(yellow)%h%C(reset) %ad | %C(75)%s%C(reset) %C(yellow)%d%C(reset) [%an]' --graph --date=short --branches --all
-    standup = log --since '1 day ago' --oneline --author <YOUREMAIL>
     # Show files ignored by git:
     ign = ls-files -o -i --exclude-standard
-    gurugray = "!sh -c 'git show `git rev-list --ancestry-path $0..dev --merges | tail -l`'"
-
-[diff]
-    noprefix = true
 
 [url "git@github.com:"]
-    pushInsteadOf = "gh:"
-    pushInsteadOf = "git://github.com/"
-
-[url "git://github.com/"]
     insteadOf = "gh:"
 
 [help]
-	autocorrect = 1
-[gpg]
-	program = gpg
+	autocorrect = 0
 [commit]
-#	gpgsign = true
-[diff "image"]
-	textconv = imgcat
-	command = imgdiff
+	gpgsign = false
 [submodule]
 	recurse = true
 
